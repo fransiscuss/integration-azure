@@ -1,0 +1,42 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/*
+!.vscode/extensions.json
+
+# Azure Functions
+local.settings.json
+azurite/
+__blobstorage__/
+__queuestorage__/
+__azurite_db*__.json
+
+# Test results
+TestResults/
+*.trx
+coverage/
+*.coverage
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Bicep
+*.bicep.json.bak
+
+# OS
+.DS_Store
+Thumbs.db
