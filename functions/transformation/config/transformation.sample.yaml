@@ -1,0 +1,14 @@
+transformer:
+  name: CsvToJson
+  settings: {}
+
+# optional — omit to transform just the envelope's source blob. Each entry is a template
+# resolved against the envelope metadata (see README), concatenated in order.
+inputs:
+  - "${$.source.path}"
+
+output:
+  container: transformed
+  # accountUri: defaults to the envelope's source account
+  pathTemplate: "${$.publisher}/${$.interface}/${$.tokens.ts ?? 'noversion'}.json"
+  queue: transformation-out

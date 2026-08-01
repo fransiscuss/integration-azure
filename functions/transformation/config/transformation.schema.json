@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://integration-azure/schemas/transformation-instance-config.json",
+  "title": "Transformation connector-instance config",
+  "type": "object",
+  "required": ["transformer", "output"],
+  "properties": {
+    "transformer": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name registered in Integration.Transform.TransformerRegistry",
+          "enum": ["CsvToJson", "JsonToJson", "Xslt", "Http"]
+        },
+        "settings": {
+          "type": "object",
+          "description": "Transformer-specific settings passed verbatim to TransformContext.Properties (e.g. map.* for JsonToJson, endpoint for Http, xsltContent for Xslt)",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "description": "Blob path templates resolved against the envelope's source container and concatenated in order; omit to transform just the envelope source",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "output": {
+      "type": "object",
+      "required": ["container", "pathTemplate", "queue"],
+      "properties": {
+        "container": { "type": "string", "minLength": 1 },
+        "accountUri": {
+          "type": ["string", "null"],
+          "description": "Optional override; defaults to the envelope's source account"
+        },
+        "pathTemplate": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Template evaluated against the envelope metadata, e.g. \"${$.publisher}/${$.interface}/${$.tokens.ts}.json\""
+        },
+        "queue": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Queue the updated envelope is forwarded to"
+        }
+      }
+    }
+  }
+}

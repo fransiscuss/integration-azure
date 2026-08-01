@@ -1,0 +1,45 @@
+name: transformation
+version: 1.0.0
+summary: >-
+  Service Bus-triggered payload transformation. Downloads the configured input blobs,
+  runs the named transformer from the shared registry (CsvToJson, JsonToJson, Xslt, Http),
+  uploads the result to a config-driven output location, and forwards the updated
+  PipelineEnvelope to the configured output queue — entirely from connector-instance config.
+
+trigger:
+  type: servicebus-queue
+  queueSetting: Transformation:InputQueue
+  connection: SERVICE_BUS_NAMESPACE
+
+consumes:
+  contract: PipelineEnvelope
+  version: 1
+
+produces:
+  contract: PipelineEnvelope
+  version: 1
+
+requires:
+  servicebus:
+    queues:
+      - role: source
+        setting: Transformation:InputQueue
+        purpose: trigger queue carrying PipelineEnvelope messages
+      - role: sink
+        configuredPerInstance: true # queue name comes from each instance config's output.queue
+  storage:
+    containers:
+      - role: input
+        configuredPerInstance: true # envelope source container, plus any extra paths in inputs[]
+      - role: output
+        configuredPerInstance: true # container comes from each instance config's output.container
+      - role: config
+        configuredPerInstance: true # instance config blobs referenced by envelope ConfigBlobUri
+  identity:
+    rbac:
+      - ServiceBusDataReceiver
+      - ServiceBusDataSender
+      - StorageBlobDataReader
+      - StorageBlobDataContributor
+
+configSchema: config/transformation.schema.json
