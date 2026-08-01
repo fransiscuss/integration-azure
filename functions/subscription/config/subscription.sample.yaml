@@ -1,0 +1,23 @@
+subjectPattern: "^/blobServices/default/containers/(?<container>[^/]+)/blobs/(?<publisher>[^/]+)/(?<interface>[^/]+)/(?<file>.+)$"
+
+# Ordered branch table — first match wins. An entry without `when` is the otherwise
+# fallback and must be last. `then` is an app-setting NAME, not a queue name.
+routes:
+  - when: "input.compressed != null"
+    then: DECOMPRESS_QUEUE_NAME
+  - when: "transform != null"
+    then: TRANSFORM_QUEUE_NAME
+  - when: "output.compressed != null"
+    then: COMPRESS_QUEUE_NAME
+  - then: POSTPROCESSING_QUEUE_NAME
+
+# Free-form per-subscriber instance config, flattened into the predicate context
+# (erp → input.compressed = "invoices/temporary", so erp events route to decompress).
+subscribers:
+  erp:
+    input:
+      compressed: invoices/temporary
+    transform:
+      name: CsvToJson
+      directory: invoices/transformed
+  data-warehouse: {}

@@ -1,0 +1,47 @@
+name: subscription
+version: 1.0.0
+summary: >-
+  The pipeline router. Parses the blob-created event subject with a named-group regex from
+  config, upserts the pipeline ledger, and dispatches the envelope to the correct downstream
+  queue via a declarative when/then/otherwise branch table — no if/else chains in code.
+
+trigger:
+  type: servicebus-queue
+  settingName: INPUT_QUEUE_NAME
+  connection: SERVICE_BUS_NAMESPACE
+
+consumes:
+  contract: PipelineEnvelope
+  version: 1
+
+produces:
+  contract: PipelineEnvelope
+  version: 1
+
+requires:
+  servicebus:
+    queues:
+      - role: input
+        setting: INPUT_QUEUE_NAME
+        duplicateDetection: true # MessageId is the envelope EventId
+        maxDeliveryCount: 5
+      - role: output
+        configuredPerRoute: true # queue names come from app settings named by routes[].then
+  cosmos:
+    container:
+      setting: LEDGER_CONTAINER
+      partitionKey: /interface
+      ttlOnTerminal: 90d
+  storage:
+    containers:
+      - setting: CONFIG_CONTAINER
+        access: private
+        purpose: routing table (subjectPattern, routes, subscriber instance configs)
+  identity:
+    rbac:
+      - ServiceBusDataReceiver
+      - ServiceBusDataSender
+      - CosmosDataContributor
+      - StorageBlobDataReader
+
+configSchema: config/subscription.schema.json
