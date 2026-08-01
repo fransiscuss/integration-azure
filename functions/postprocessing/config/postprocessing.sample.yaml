@@ -1,0 +1,13 @@
+# One postprocessing instance = one recipient key + one output location. Queue names and
+# containers are per-integration; this is the shape the Postprocessing:* app settings follow.
+inputQueue: compress-output
+outputQueue: delivery
+outputAccountEndpoint: "https://stintegration.blob.core.windows.net"
+outputContainer: encrypted
+# Key Vault reference in the deployed app setting, e.g.
+#   @Microsoft.KeyVault(SecretUri=https://kv-integration.vault.azure.net/secrets/partner-pgp-public-key)
+recipientPublicKey: |
+  -----BEGIN PGP PUBLIC KEY BLOCK-----
+  ...
+  -----END PGP PUBLIC KEY BLOCK-----
+encryptedFileSuffix: .pgp

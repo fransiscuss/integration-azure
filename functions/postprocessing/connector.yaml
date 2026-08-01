@@ -1,0 +1,55 @@
+name: postprocessing
+version: 1.0.0
+summary: >-
+  PGP-encrypts the payload referenced by a PipelineEnvelope for a configured recipient,
+  uploads it to the output container, marks the pipeline ledger record Ready, and forwards
+  the updated envelope to the output queue. Key, queues and output location are all config.
+
+trigger:
+  type: servicebus-queue
+  queueSetting: Postprocessing:InputQueue
+  connection: SERVICE_BUS_NAMESPACE # managed identity via __fullyQualifiedNamespace
+
+consumes:
+  contract: PipelineEnvelope
+  version: 1
+
+produces:
+  contract: PipelineEnvelope
+  version: 1
+
+requires:
+  storage:
+    containers:
+      - setting: Postprocessing__OutputContainer
+        access: private
+        purpose: encrypted output payloads (source path + encryptedFileSuffix)
+      - setting: "(envelope.Source)"
+        access: private
+        purpose: source payloads are read from whichever account/container the envelope points at
+  cosmos:
+    container:
+      setting: COSMOSDB_LEDGER_CONTAINER
+      partitionKey: /interface
+      purpose: pipeline ledger — the record for this file is transitioned to Ready
+  servicebus:
+    queues:
+      - role: trigger
+        setting: Postprocessing__InputQueue
+      - role: sink
+        setting: Postprocessing__OutputQueue
+        duplicateDetection: true # forwarded message carries MessageId = envelope.EventId
+  keyvault:
+    secrets:
+      - setting: Postprocessing__RecipientPublicKey
+        purpose: armored PGP public key of the recipient
+  identity:
+    rbac:
+      - StorageBlobDataReader # source containers across pipeline storage accounts
+      - StorageBlobDataContributor # output container
+      - CosmosDataContributor # ledger container
+      - ServiceBusDataReceiver # trigger queue
+      - ServiceBusDataSender # output queue
+      - KeyVaultSecretsUser # recipient public key
+
+configSchema: config/postprocessing.schema.json

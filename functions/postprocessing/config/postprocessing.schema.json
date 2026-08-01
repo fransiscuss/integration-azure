@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://integration-azure/schemas/postprocessing.json",
+  "title": "Postprocessing connector config",
+  "type": "object",
+  "required": ["inputQueue", "outputQueue", "outputAccountEndpoint", "outputContainer"],
+  "properties": {
+    "inputQueue": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Service Bus queue the trigger listens on (Postprocessing:InputQueue)"
+    },
+    "outputQueue": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Queue the updated envelope is forwarded to (Postprocessing:OutputQueue)"
+    },
+    "outputAccountEndpoint": {
+      "type": "string",
+      "format": "uri",
+      "description": "Blob endpoint of the storage account the encrypted payload is uploaded to"
+    },
+    "outputContainer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Container within the output account"
+    },
+    "recipientPublicKey": {
+      "type": ["string", "null"],
+      "description": "Armored PGP public key of the recipient. Deploy as a Key Vault reference app setting, never inline. Checked per message: missing or unusable key material dead-letters instead of failing the host."
+    },
+    "encryptedFileSuffix": {
+      "type": "string",
+      "minLength": 1,
+      "default": ".pgp",
+      "description": "Suffix appended to the source blob path to form the output blob path"
+    }
+  }
+}
