@@ -1,0 +1,47 @@
+name: facade
+version: 1.0.0
+summary: >-
+  Config-driven JSON API ingress. Validates an inbound payload against a JSON Schema, maps it
+  to a CloudEvent using the shared expression language, and publishes to Event Grid and/or
+  Service Bus — entirely from configuration, with no code change per endpoint.
+
+trigger:
+  type: http
+  route: "{*path}"
+  authLevel: anonymous # auth is enforced per-route in code, not at the trigger
+
+consumes:
+  contract: HttpRequest
+  version: 1
+
+produces:
+  contract: CloudEvent
+  version: "1.0"
+
+requires:
+  storage:
+    containers:
+      - setting: CONFIG_CONTAINER
+        access: private
+        purpose: route table (routes.yaml) and JSON Schemas referenced by validation.schemaRef
+  cosmos:
+    container:
+      setting: COSMOSDB_IDEMPOTENCY_CONTAINER
+      partitionKey: /id
+      ttlOnItem: true # ttl field set per-record from defaults.idempotency.ttl
+  eventgrid:
+    topics:
+      - role: sink
+        configuredPerRoute: true # endpoint comes from each route's sinks[].endpoint
+  servicebus:
+    queues:
+      - role: sink
+        configuredPerRoute: true # queue/topic name comes from each route's sinks[].queueOrTopic
+  identity:
+    rbac:
+      - StorageBlobDataReader
+      - CosmosDataContributor
+      - EventGridDataSender
+      - ServiceBusDataSender
+
+configSchema: config/facade.schema.json

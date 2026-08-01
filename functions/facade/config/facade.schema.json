@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://integration-azure/schemas/facade-route-table.json",
+  "title": "Facade route table",
+  "type": "object",
+  "required": ["routes"],
+  "properties": {
+    "basePath": { "type": "string" },
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "maxBodyBytes": { "type": "integer", "minimum": 1 },
+        "requireContentType": { "type": ["string", "null"] },
+        "idempotency": {
+          "type": "object",
+          "properties": {
+            "header": { "type": "string" },
+            "ttl": { "type": "string", "pattern": "^\\d{2}:\\d{2}:\\d{2}$" }
+          }
+        }
+      }
+    },
+    "routes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/route" }
+    }
+  },
+  "$defs": {
+    "route": {
+      "type": "object",
+      "required": ["id", "route", "cloudEvent"],
+      "properties": {
+        "id": { "type": "string" },
+        "route": { "type": "string" },
+        "methods": {
+          "type": "array",
+          "items": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] }
+        },
+        "auth": { "$ref": "#/$defs/auth" },
+        "validation": {
+          "type": "object",
+          "required": ["schemaRef"],
+          "properties": {
+            "schemaRef": { "type": "string" },
+            "rejectUnknownProperties": { "type": "boolean" }
+          }
+        },
+        "cloudEvent": { "$ref": "#/$defs/cloudEvent" },
+        "sinks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sink" }
+        },
+        "onPartialFailure": { "enum": ["fail", "accept"] },
+        "response": { "type": "object" },
+        "maxBodyBytes": { "type": "integer", "minimum": 1 },
+        "requireContentType": { "type": ["string", "null"] }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "properties": {
+        "mode": { "enum": ["none", "functionKey", "aadJwt", "apiKey", "hmac"] },
+        "issuer": { "type": "string" },
+        "audience": { "type": "string" },
+        "requiredScopes": { "type": "array", "items": { "type": "string" } },
+        "secretSettingName": { "type": "string" },
+        "headerName": { "type": "string" }
+      }
+    },
+    "cloudEvent": {
+      "type": "object",
+      "required": ["type", "source", "id"],
+      "properties": {
+        "binding": { "enum": ["structured", "binary"] },
+        "specversion": { "type": "string" },
+        "type": { "type": "string" },
+        "source": { "type": "string" },
+        "id": { "type": "string" },
+        "subject": { "type": "string" },
+        "time": { "type": "string" },
+        "datacontenttype": { "type": "string" },
+        "dataschema": { "type": "string" },
+        "extensions": { "type": "object", "additionalProperties": { "type": "string" } },
+        "data": { "type": "string" }
+      }
+    },
+    "sink": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["eventgrid", "servicebus-queue", "servicebus-topic"] },
+        "endpoint": { "type": "string" },
+        "queueOrTopic": { "type": "string" },
+        "messageId": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "applicationProperties": { "type": "object", "additionalProperties": { "type": "string" } }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "eventgrid" } } },
+          "then": { "required": ["endpoint"] }
+        },
+        {
+          "if": { "properties": { "kind": { "enum": ["servicebus-queue", "servicebus-topic"] } } },
+          "then": { "required": ["queueOrTopic"] }
+        }
+      ]
+    }
+  }
+}

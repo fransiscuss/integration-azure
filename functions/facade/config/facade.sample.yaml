@@ -1,0 +1,85 @@
+basePath: api/v1
+
+defaults:
+  maxBodyBytes: 262144
+  requireContentType: application/json
+  idempotency:
+    header: Idempotency-Key
+    ttl: "24:00:00"
+
+routes:
+  - id: order-created
+    route: "orders/{orgId:guid}/created"
+    methods: [POST]
+    auth:
+      mode: aadJwt
+      issuer: "https://login.microsoftonline.com/${tenantId}/v2.0"
+      audience: "api://integration-facade"
+      requiredScopes: [events.publish]
+    validation:
+      schemaRef: payloads/order-created.v1.json
+      rejectUnknownProperties: true
+    cloudEvent:
+      binding: structured
+      specversion: "1.0"
+      type: "com.acme.order.created.v1"
+      source: "/acme/orders/${$route['orgId']}"
+      id: "${$.orderId ?? $newGuid}"
+      subject: "orders/${$.customer.id}"
+      time: "${$.occurredAt ?? $now}"
+      datacontenttype: application/json
+      extensions:
+        correlationid: "${$header['x-correlation-id'] ?? $traceId}"
+        tenantid: "${$.customer.tenantId}"
+        partitionkey: "${$.customer.id | hash:sha256 | substr:0,16}"
+        ingestedby: facade
+      data: "${$}"
+    sinks:
+      - kind: eventgrid
+        endpoint: "${$env['EVENTGRID_TOPIC_ENDPOINT']}"
+      - kind: servicebus-queue
+        queueOrTopic: "${$env['ORDERS_QUEUE']}"
+        messageId: "${$ce.id}"
+        sessionId: "${$.customer.id}"
+        applicationProperties:
+          ce-type: "${$ce.type}"
+          ce-source: "${$ce.source}"
+          tenantId: "${$.customer.tenantId}"
+    onPartialFailure: fail
+    response:
+      onSuccess:
+        status: 202
+        headers:
+          Location: "/api/v1/orders/${$.orderId}"
+          x-correlation-id: "${$ce.correlationid}"
+        body:
+          status: accepted
+          eventId: "${$ce.id}"
+          receivedAt: "${$now}"
+      onValidationError: { status: 400, problemDetails: true }
+      onAuthError: { status: 401, problemDetails: true }
+      onIdempotentReplay:
+        status: 200
+        body: { status: duplicate, eventId: "${$ce.id}" }
+      onSinkError:
+        status: 503
+        headers: { Retry-After: "30" }
+        problemDetails: true
+
+  - id: teams-webhook-relay
+    route: "webhooks/teams"
+    methods: [POST]
+    auth:
+      mode: hmac
+      secretSettingName: TEAMS_WEBHOOK_HMAC_SECRET
+      headerName: x-signature
+    cloudEvent:
+      type: "com.acme.webhook.teams.v1"
+      source: "/acme/webhooks/teams"
+      id: "${$newGuid}"
+      data: "${$}"
+    sinks:
+      - kind: servicebus-queue
+        queueOrTopic: "${$env['TEAMS_RELAY_QUEUE']}"
+    response:
+      onSuccess: { status: 202 }
