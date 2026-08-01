@@ -1,0 +1,37 @@
+name: compress
+version: 1.0.0
+summary: >-
+  Zips the payload referenced by an inbound PipelineEnvelope and forwards the envelope to the
+  next stage. Archive entries are written with deterministic ordering and fixed timestamps so
+  identical inputs produce byte-identical zips.
+
+trigger:
+  type: servicebus-queue
+  settingName: Compress:InputQueue
+  connection: SERVICE_BUS
+
+consumes:
+  contract: PipelineEnvelope
+  version: 1
+
+produces:
+  contract: PipelineEnvelope
+  version: 1
+
+requires:
+  servicebus:
+    queues:
+      - { role: input,  setting: Compress:InputQueue,  duplicateDetection: true, maxDeliveryCount: 5 }
+      - { role: output, setting: Compress:OutputQueue, duplicateDetection: true, maxDeliveryCount: 5 }
+  storage:
+    containers:
+      - setting: Compress:OutputContainer
+        access: private
+        purpose: zipped payloads
+  identity:
+    rbac:
+      - ServiceBusDataReceiver
+      - ServiceBusDataSender
+      - StorageBlobDataContributor
+
+configSchema: config/compress.schema.json

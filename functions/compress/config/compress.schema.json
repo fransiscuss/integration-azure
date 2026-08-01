@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "compress connector configuration",
+  "type": "object",
+  "required": ["InputQueue", "OutputQueue", "OutputContainer"],
+  "additionalProperties": false,
+  "properties": {
+    "InputQueue": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Service Bus queue the trigger listens on."
+    },
+    "OutputQueue": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Service Bus queue the updated PipelineEnvelope is forwarded to."
+    },
+    "OutputContainer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Blob container the zip is uploaded to."
+    },
+    "OutputPathTemplate": {
+      "type": "string",
+      "minLength": 1,
+      "default": "{fileName}.zip",
+      "description": "Blob path template. Tokens: envelope named-group captures plus fileName / fileNameWithoutExtension."
+    },
+    "EntryNameTemplate": {
+      "type": "string",
+      "minLength": 1,
+      "default": "{fileName}",
+      "description": "Entry name inside the zip."
+    }
+  }
+}

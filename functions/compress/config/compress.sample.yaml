@@ -1,0 +1,8 @@
+# App settings for a compress instance. Queue names and containers come from Terraform;
+# the templates come from the integration YAML (integrations/*.yaml).
+Compress:
+  InputQueue: transform-out
+  OutputQueue: postprocessing-in
+  OutputContainer: compressed
+  OutputPathTemplate: "outbound/{fileName}.zip"
+  EntryNameTemplate: "{fileName}"
