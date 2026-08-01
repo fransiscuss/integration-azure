@@ -50,8 +50,8 @@ resource "azurerm_linux_function_app" "compress" {
   app_settings = merge({
     FUNCTIONS_WORKER_RUNTIME              = "dotnet-isolated"
     WEBSITE_RUN_FROM_PACKAGE              = var.artifact_url
-    SERVICE_BUS__fullyQualifiedNamespace  = var.servicebus_fully_qualified_namespace
-    Compress__InputQueue                  = azurerm_servicebus_queue.input.name
+    SERVICE_BUS_NAMESPACE__fullyQualifiedNamespace = var.servicebus_fully_qualified_namespace
+    INPUT_QUEUE                           = azurerm_servicebus_queue.input.name
     Compress__OutputQueue                 = azurerm_servicebus_queue.output.name
     Compress__OutputContainer             = azurerm_storage_container.output.name
   }, var.app_settings)

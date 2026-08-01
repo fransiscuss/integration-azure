@@ -2,14 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "compress connector configuration",
   "type": "object",
-  "required": ["InputQueue", "OutputQueue", "OutputContainer"],
+  "required": ["OutputQueue", "OutputContainer"],
   "additionalProperties": false,
   "properties": {
-    "InputQueue": {
-      "type": "string",
-      "minLength": 1,
-      "description": "Service Bus queue the trigger listens on."
-    },
     "OutputQueue": {
       "type": "string",
       "minLength": 1,

@@ -6,7 +6,7 @@ output names come from config templates.
 
 ## Trigger & bindings
 
-- **Trigger**: Service Bus queue (`%Compress:InputQueue%`, connection prefix `SERVICE_BUS`).
+- **Trigger**: Service Bus queue (`%INPUT_QUEUE%`, connection prefix `SERVICE_BUS_NAMESPACE`).
 - **In**: `PipelineEnvelope` (v1) — reads `Source` as the payload to zip.
 - **Out**: the same envelope with `Output` set to the zip's blob location, sent to
   `%Compress:OutputQueue%` with `MessageId = envelope.EventId` so native duplicate detection
@@ -28,7 +28,7 @@ YAML's `settings:` block):
 
 | Name | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `InputQueue` | string | yes | — | Queue the trigger listens on |
+| `INPUT_QUEUE` | string | yes | — | Trigger queue (app setting) |
 | `OutputQueue` | string | yes | — | Queue the updated envelope is forwarded to |
 | `OutputContainer` | string | yes | — | Blob container for the zip |
 | `OutputPathTemplate` | string | no | `{fileName}.zip` | Blob path template |
@@ -58,8 +58,8 @@ Templates accept the envelope's named-group captures (e.g. `{ts}`) plus `fileNam
 ## Local development
 
 Run against the Service Bus emulator and Azurite (see `tests/Integration.E2E.Tests` for the
-container setup), set `SERVICE_BUS__fullyQualifiedNamespace` and the `Compress__*` settings in
-`local.settings.json`, then `func start`.
+container setup), set `SERVICE_BUS_NAMESPACE__fullyQualifiedNamespace`, `INPUT_QUEUE` and the
+`Compress__*` settings in `local.settings.json`, then `func start`.
 
 ## Deploying
 

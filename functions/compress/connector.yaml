@@ -7,8 +7,8 @@ summary: >-
 
 trigger:
   type: servicebus-queue
-  settingName: Compress:InputQueue
-  connection: SERVICE_BUS
+  settingName: INPUT_QUEUE
+  connection: SERVICE_BUS_NAMESPACE # managed-identity binding (__fullyQualifiedNamespace)
 
 consumes:
   contract: PipelineEnvelope
@@ -21,7 +21,7 @@ produces:
 requires:
   servicebus:
     queues:
-      - { role: input,  setting: Compress:InputQueue,  duplicateDetection: true, maxDeliveryCount: 5 }
+      - { role: input,  setting: INPUT_QUEUE,  duplicateDetection: true, maxDeliveryCount: 5 }
       - { role: output, setting: Compress:OutputQueue, duplicateDetection: true, maxDeliveryCount: 5 }
   storage:
     containers:

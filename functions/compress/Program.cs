@@ -20,7 +20,7 @@ builder.Services.AddConnectorOptions<CompressOptions, CompressOptionsValidator>(
 builder.Services.AddSingleton<IArchiveService, ZipArchiveService>();
 
 builder.Services.AddSingleton(new ServiceBusClient(
-    builder.Configuration["SERVICE_BUS__fullyQualifiedNamespace"] ?? throw new InvalidOperationException("SERVICE_BUS__fullyQualifiedNamespace is required"),
+    builder.Configuration["SERVICE_BUS_NAMESPACE__fullyQualifiedNamespace"] ?? throw new InvalidOperationException("SERVICE_BUS_NAMESPACE__fullyQualifiedNamespace is required"),
     credential));
 
 builder.Services.AddConnectorTelemetry("compress");

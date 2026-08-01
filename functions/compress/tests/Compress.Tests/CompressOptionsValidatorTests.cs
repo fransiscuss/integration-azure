@@ -13,7 +13,6 @@ public sealed class CompressOptionsValidatorTests
     {
         var result = _validator.Validate(new CompressOptions
         {
-            InputQueue = "compress-in",
             OutputQueue = "postprocessing-in",
             OutputContainer = "compressed",
         });
@@ -26,14 +25,13 @@ public sealed class CompressOptionsValidatorTests
     {
         var result = _validator.Validate(new CompressOptions
         {
-            InputQueue = "",
             OutputQueue = "",
             OutputContainer = "",
         });
 
         result.IsValid.ShouldBeFalse();
         result.Errors.Select(e => e.PropertyName).ShouldBe(
-            ["InputQueue", "OutputQueue", "OutputContainer"], ignoreOrder: true);
+            ["OutputQueue", "OutputContainer"], ignoreOrder: true);
     }
 
     [Fact]
@@ -41,7 +39,6 @@ public sealed class CompressOptionsValidatorTests
     {
         var result = _validator.Validate(new CompressOptions
         {
-            InputQueue = "compress-in",
             OutputQueue = "postprocessing-in",
             OutputContainer = "compressed",
             OutputPathTemplate = "",

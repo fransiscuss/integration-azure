@@ -4,8 +4,6 @@ namespace Compress.Options;
 
 public sealed record CompressOptions
 {
-    public required string InputQueue { get; init; }
-
     public required string OutputQueue { get; init; }
 
     public required string OutputContainer { get; init; }
@@ -22,7 +20,6 @@ public sealed class CompressOptionsValidator : AbstractValidator<CompressOptions
 {
     public CompressOptionsValidator()
     {
-        RuleFor(x => x.InputQueue).NotEmpty();
         RuleFor(x => x.OutputQueue).NotEmpty();
         RuleFor(x => x.OutputContainer).NotEmpty();
         RuleFor(x => x.OutputPathTemplate).NotEmpty();

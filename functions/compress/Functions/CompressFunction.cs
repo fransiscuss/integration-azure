@@ -27,7 +27,7 @@ public sealed class CompressFunction(
 
     [Function("Compress")]
     public async Task Run(
-        [ServiceBusTrigger("%Compress:InputQueue%", Connection = "SERVICE_BUS")] ServiceBusReceivedMessage message,
+        [ServiceBusTrigger("%INPUT_QUEUE%", Connection = "SERVICE_BUS_NAMESPACE")] ServiceBusReceivedMessage message,
         ServiceBusMessageActions actions,
         CancellationToken ct)
     {
