@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "preprocessing connector configuration",
+  "type": "object",
+  "required": ["InputQueue", "OutputQueue", "InputContainer", "OutputContainer"],
+  "additionalProperties": false,
+  "properties": {
+    "InputQueue": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Service Bus queue the trigger listens on."
+    },
+    "OutputQueue": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Queue the (possibly decrypted) envelope is forwarded to."
+    },
+    "InputContainer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Container the envelope's source blob is expected in; a mismatch is dead-lettered."
+    },
+    "OutputContainer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Container the cleartext is written to (same account, same path)."
+    },
+    "DecryptionRequired": {
+      "type": "boolean",
+      "default": false,
+      "description": "When false the envelope passes through untouched."
+    },
+    "PrivateKeySettingName": {
+      "type": "string",
+      "description": "Name of the app setting holding the armored PGP private key (Key Vault reference in deployed environments)."
+    },
+    "PassphraseSettingName": {
+      "type": "string",
+      "description": "Name of the app setting holding the key passphrase. Omit for keys without one."
+    }
+  }
+}

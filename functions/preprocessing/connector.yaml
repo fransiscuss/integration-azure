@@ -1,0 +1,48 @@
+name: preprocessing
+version: 1.0.0
+summary: >-
+  PGP-decrypts the payload referenced by an inbound PipelineEnvelope when the resolved
+  connector-instance config requires it, then forwards the envelope (cleartext location set,
+  or unchanged on pass-through) to the output queue.
+
+trigger:
+  type: servicebus-queue
+  queueSetting: Preprocessing:InputQueue
+  connection: SERVICE_BUS_NAMESPACE # managed-identity binding (__fullyQualifiedNamespace)
+
+consumes:
+  contract: PipelineEnvelope
+  version: 1
+
+produces:
+  contract: PipelineEnvelope
+  version: 1
+
+requires:
+  servicebus:
+    queues:
+      - { role: input,  setting: Preprocessing:InputQueue,  duplicateDetection: true, maxDeliveryCount: 5 }
+      - { role: output, setting: Preprocessing:OutputQueue, duplicateDetection: true }
+  storage:
+    containers:
+      - setting: Preprocessing:InputContainer
+        access: private
+        purpose: inbound (possibly encrypted) payloads
+      - setting: Preprocessing:OutputContainer
+        access: private
+        purpose: cleartext payloads
+  keyvault:
+    secrets:
+      - settingNameFrom: Preprocessing:PrivateKeySettingName
+        purpose: armored PGP private key
+      - settingNameFrom: Preprocessing:PassphraseSettingName
+        purpose: private key passphrase (optional)
+        optional: true
+  identity:
+    rbac:
+      - ServiceBusDataReceiver
+      - ServiceBusDataSender
+      - StorageBlobDataContributor
+      - KeyVaultSecretsUser
+
+configSchema: config/preprocessing.schema.json

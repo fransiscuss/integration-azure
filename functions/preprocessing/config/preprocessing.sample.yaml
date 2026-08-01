@@ -1,0 +1,10 @@
+# App settings for a preprocessing instance. The per-integration config blob referenced by
+# PipelineEnvelope.ConfigBlobUri may override everything except InputQueue.
+Preprocessing:
+  InputQueue: preprocessing-in
+  OutputQueue: subscription-in
+  InputContainer: inbound
+  OutputContainer: cleartext
+  DecryptionRequired: true
+  PrivateKeySettingName: PGP_PRIVATE_KEY        # app setting holding a Key Vault reference
+  PassphraseSettingName: PGP_KEY_PASSPHRASE     # omit for keys without a passphrase
