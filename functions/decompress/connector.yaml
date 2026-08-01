@@ -1,0 +1,41 @@
+name: decompress
+version: 1.0.0
+summary: >-
+  Service Bus-triggered archive fan-out. Downloads the archive referenced by a
+  PipelineEnvelope, extracts it with zip-bomb guards, uploads each entry to a temp
+  container, and forwards one PipelineEnvelope per entry to the output queue.
+
+trigger:
+  type: servicebus-queue
+  queueSetting: INPUT_QUEUE
+  connection: SERVICE_BUS_NAMESPACE # managed-identity binding (__fullyQualifiedNamespace)
+
+consumes:
+  contract: PipelineEnvelope
+  version: 1
+
+produces:
+  contract: PipelineEnvelope # one message per extracted entry
+  version: 1
+
+requires:
+  storage:
+    containers:
+      - setting: Decompress:Output:Container
+        access: private
+        purpose: extracted archive entries (temp working space); lifecycle expiry recommended
+  servicebus:
+    queues:
+      - role: trigger
+        setting: INPUT_QUEUE
+        purpose: receives PipelineEnvelope messages referencing archive blobs
+      - role: output
+        setting: Decompress:Output:Queue
+        purpose: one PipelineEnvelope per extracted entry; duplicate detection recommended since MessageId = entry EventId
+  identity:
+    rbac:
+      - StorageBlobDataContributor # read archives, write extracted entries, on every account the platform composes
+      - ServiceBusDataReceiver
+      - ServiceBusDataSender
+
+configSchema: config/decompress.schema.json

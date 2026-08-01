@@ -1,0 +1,10 @@
+limits:
+  maxEntries: 1000
+  maxUncompressedBytesPerEntry: 524288000 # 500 MiB
+  maxTotalUncompressedBytes: 2147483648   # 2 GiB
+  maxCompressionRatio: 100
+
+output:
+  container: decompress-temp
+  pathPrefix: ""
+  queue: transformation-in

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://integration-azure/schemas/decompress.json",
+  "title": "Decompress connector config",
+  "type": "object",
+  "required": ["output"],
+  "properties": {
+    "limits": {
+      "type": "object",
+      "description": "Zip-bomb guards passed to IArchiveService; unset values keep the shared library defaults",
+      "properties": {
+        "maxEntries": { "type": "integer", "minimum": 1, "default": 1000 },
+        "maxUncompressedBytesPerEntry": { "type": "integer", "minimum": 1, "default": 524288000 },
+        "maxTotalUncompressedBytes": { "type": "integer", "minimum": 1, "default": 2147483648 },
+        "maxCompressionRatio": { "type": "number", "exclusiveMinimum": 1, "default": 100 }
+      }
+    },
+    "output": {
+      "type": "object",
+      "required": ["container", "queue"],
+      "properties": {
+        "container": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Temp container for extracted entries, in the same account as the source archive"
+        },
+        "pathPrefix": {
+          "type": "string",
+          "default": "",
+          "description": "Prepended to every extracted entry's blob path, before the archive-name folder"
+        },
+        "queue": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Service Bus queue receiving one PipelineEnvelope per extracted entry"
+        }
+      }
+    }
+  }
+}
