@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://integration-azure/schemas/publish.json",
+  "title": "Publish connector configuration",
+  "type": "object",
+  "required": ["schedule", "sftp", "inDirectory", "filePattern", "destinations"],
+  "properties": {
+    "schedule": {
+      "type": "string",
+      "description": "Cron expression for the poll timer; deployed as the SCHEDULE app setting"
+    },
+    "publisher": { "type": "string", "default": "publish" },
+    "interfaceName": { "type": "string", "default": "sftp-poll" },
+    "sftp": {
+      "type": "object",
+      "required": ["host", "username"],
+      "properties": {
+        "host": { "type": "string" },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535, "default": 22 },
+        "username": { "type": "string" },
+        "password": { "type": "string", "description": "Key Vault reference in deployed settings" },
+        "privateKey": { "type": "string", "description": "PEM key; Key Vault reference in deployed settings" },
+        "passphrase": { "type": "string", "description": "Only valid together with privateKey" }
+      },
+      "oneOf": [
+        { "required": ["password"] },
+        { "required": ["privateKey"] }
+      ]
+    },
+    "inDirectory": { "type": "string" },
+    "filePattern": {
+      "type": "string",
+      "format": "regex",
+      "description": "Named groups become tokens for destination filename templates"
+    },
+    "minAge": { "type": "string", "pattern": "^\\d{2}:\\d{2}:\\d{2}$", "default": "00:05:00" },
+    "onSuccess": { "enum": ["archive", "delete"], "default": "archive" },
+    "archiveDirectory": { "type": "string" },
+    "destinations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["container", "fileNameTemplate"],
+        "properties": {
+          "container": { "type": "string" },
+          "pathPrefix": { "type": "string" },
+          "fileNameTemplate": { "type": "string" }
+        }
+      }
+    }
+  },
+  "if": { "properties": { "onSuccess": { "const": "archive" } } },
+  "then": { "required": ["archiveDirectory"] }
+}

@@ -1,0 +1,34 @@
+name: publish
+version: 1.0.0
+summary: >-
+  Scheduled SFTP pickup. Polls a remote in-directory on a cron timer, streams each file
+  matching the configured pattern (and old enough to be fully written) to one or more
+  configured blob destinations, then archives or deletes the remote file. A blob-lease lock
+  keeps the poll singleton across scaled-out instances.
+
+trigger:
+  type: timer
+  schedule: "%SCHEDULE%" # cron expression, resolved from app settings at runtime
+
+consumes:
+  contract: SftpFile
+  version: 1 # regular files in sftp.inDirectory matching filePattern and at least minAge old
+
+produces:
+  contract: BlobFile
+  version: 1 # one blob per destinations[] entry; downstream connectors react to blob-created events
+
+requires:
+  storage:
+    containers:
+      - setting: LOCK_CONTAINER
+        access: private
+        purpose: marker blob for the BlobLeaseLock that keeps the poll singleton
+      - role: destination
+        configuredPerInstance: true # container + path prefix come from destinations[] in config
+  identity:
+    rbac:
+      - StorageBlobDataContributor # destination writes and the lease marker blob
+      - KeyVaultSecretsUser # only when sftp credentials are deployed as Key Vault references
+
+configSchema: config/publish.schema.json

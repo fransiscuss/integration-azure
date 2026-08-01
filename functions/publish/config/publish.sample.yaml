@@ -1,0 +1,28 @@
+# Deployed as the SCHEDULE app setting plus Publish__* app settings; see README.md.
+schedule: "0 */5 * * * *"
+
+publisher: acme-erp
+interfaceName: invoices-outbound
+
+sftp:
+  host: sftp.partner.example.com
+  port: 22
+  username: integration
+  # exactly one of password / privateKey; deployed values are Key Vault references
+  privateKey: "@Microsoft.KeyVault(SecretUri=https://kv-integration.vault.azure.net/secrets/sftp-private-key)"
+  passphrase: "@Microsoft.KeyVault(SecretUri=https://kv-integration.vault.azure.net/secrets/sftp-key-passphrase)"
+
+inDirectory: /outbound/invoices
+filePattern: "^INV_(?<ts>\\d{8}_\\d{6})\\.zip$"
+minAge: "00:05:00"
+
+onSuccess: archive
+archiveDirectory: /outbound/invoices/archive
+
+destinations:
+  - container: invoices-raw
+    pathPrefix: inbound
+    fileNameTemplate: "INV_${$route['ts']}.zip"
+  - container: audit
+    pathPrefix: erp
+    fileNameTemplate: "${$route['ts']}_invoice.zip"
