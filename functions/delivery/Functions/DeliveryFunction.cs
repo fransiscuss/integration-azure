@@ -87,16 +87,7 @@ public sealed class DeliveryFunction(
     {
         var inputQueue = configuration["INPUT_QUEUE"]
             ?? throw new InvalidOperationException("INPUT_QUEUE is required");
-        await using var sender = serviceBus.CreateSender(inputQueue);
-        // the EventId alone would collide with the just-completed message inside the
-        // duplicate-detection window, so each attempt gets its own suffix
-        var copy = new ServiceBusMessage(BinaryData.FromObjectAsJson(envelope))
-        {
-            MessageId = $"{envelope.EventId}:r{current.DeliveryCount}",
-            CorrelationId = envelope.CorrelationId,
-            ContentType = "application/json",
-        };
-        await sender.ScheduleMessageAsync(copy, DateTimeOffset.UtcNow.Add(delay), ct);
+        await ScheduledRequeue.ScheduleAsync(serviceBus, inputQueue, envelope, current.DeliveryCount, delay, ct);
     }
 
     private async Task DeadLetter(
