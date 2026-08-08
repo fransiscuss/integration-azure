@@ -1,0 +1,46 @@
+name: delivery
+version: 1.0.0
+summary: >-
+  Sequenced SFTP delivery. A file is only delivered when the ledger says it is Ready AND it
+  is the oldest pending record for its interface; otherwise a delayed copy is scheduled on
+  the input queue (broker-side, non-blocking) and the current message completes.
+
+trigger:
+  type: servicebus-queue
+  settingName: INPUT_QUEUE
+  connection: SERVICE_BUS_NAMESPACE
+
+consumes:
+  contract: PipelineEnvelope
+  version: 1
+
+produces: # terminal connector — requeues go to its own input queue
+  contract: none
+  version: 1
+
+requires:
+  servicebus:
+    queues:
+      - { role: input, setting: INPUT_QUEUE, duplicateDetection: true, maxDeliveryCount: 5 }
+  sftp:
+    endpoint:
+      settings: [ Delivery:Sftp:Host, Delivery:Sftp:Username ]
+      credentialsFrom: [ Delivery:Sftp:Password, Delivery:Sftp:PrivateKey ] # Key Vault references
+  cosmos:
+    container:
+      setting: COSMOSDB_LEDGER_CONTAINER
+      partitionKey: /interface
+      compositeIndex: [ interface, fileTimestamp ] # backs FindOldestPendingAsync
+  storage:
+    containers:
+      - role: payload-source
+        configuredPerInstance: true # envelope Source/Output location
+  identity:
+    rbac:
+      - ServiceBusDataReceiver
+      - ServiceBusDataSender # scheduled requeue onto its own input queue
+      - CosmosDataContributor
+      - StorageBlobDataReader
+      - KeyVaultSecretsUser
+
+configSchema: config/delivery.schema.json

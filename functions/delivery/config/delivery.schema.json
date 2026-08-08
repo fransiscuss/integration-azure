@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "delivery connector configuration",
+  "type": "object",
+  "required": ["Sftp", "RemoteDirectory"],
+  "additionalProperties": false,
+  "properties": {
+    "Sftp": {
+      "type": "object",
+      "required": ["Host", "Username"],
+      "additionalProperties": false,
+      "properties": {
+        "Host": { "type": "string", "minLength": 1 },
+        "Port": { "type": "integer", "default": 22 },
+        "Username": { "type": "string", "minLength": 1 },
+        "Password": { "type": "string", "description": "Exactly one of Password/PrivateKey." },
+        "PrivateKey": { "type": "string" },
+        "Passphrase": { "type": "string", "description": "Only valid alongside PrivateKey." }
+      }
+    },
+    "RemoteDirectory": { "type": "string", "minLength": 1 },
+    "FileNameTemplate": { "type": "string", "minLength": 1, "default": "{fileName}" },
+    "FlagFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Enabled": { "type": "boolean", "default": false },
+        "Suffix": { "type": "string", "default": ".flg" }
+      }
+    },
+    "RetryDelay": {
+      "type": "string",
+      "format": "duration",
+      "default": "PT30S",
+      "description": "How long a not-yet-releasable message waits before its scheduled copy is redelivered."
+    }
+  }
+}

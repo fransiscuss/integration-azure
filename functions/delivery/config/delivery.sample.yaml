@@ -1,0 +1,14 @@
+# App settings for a delivery instance. Secrets are platform-resolved Key Vault references.
+INPUT_QUEUE: delivery-in
+Delivery:
+  RemoteDirectory: /inbound/invoices
+  FileNameTemplate: "{fileName}"
+  RetryDelay: "00:00:30"
+  Sftp:
+    Host: sftp.erp.example.com
+    Username: integration-svc
+    # exactly one of Password / PrivateKey; the value is a resolved Key Vault reference
+    PrivateKey: "-----BEGIN OPENSSH PRIVATE KEY-----..."
+  FlagFile:
+    Enabled: true
+    Suffix: .flg
