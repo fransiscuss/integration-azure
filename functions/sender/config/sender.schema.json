@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sender connector configuration",
+  "type": "object",
+  "required": ["Sftp", "RemoteDirectory"],
+  "additionalProperties": false,
+  "properties": {
+    "Sftp": {
+      "type": "object",
+      "required": ["Host", "Username"],
+      "additionalProperties": false,
+      "properties": {
+        "Host": { "type": "string", "minLength": 1 },
+        "Port": { "type": "integer", "default": 22 },
+        "Username": { "type": "string", "minLength": 1 },
+        "Password": { "type": "string", "description": "Exactly one of Password/PrivateKey." },
+        "PrivateKey": { "type": "string" },
+        "Passphrase": { "type": "string", "description": "Only valid alongside PrivateKey." }
+      }
+    },
+    "RemoteDirectory": { "type": "string", "minLength": 1 },
+    "FileNameTemplate": {
+      "type": "string",
+      "minLength": 1,
+      "default": "{fileName}",
+      "description": "Tokens: envelope named-group captures plus fileName / fileNameWithoutExtension."
+    },
+    "FlagFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Enabled": { "type": "boolean", "default": false },
+        "Suffix": { "type": "string", "default": ".flg" }
+      }
+    },
+    "EventGrid": {
+      "type": "object",
+      "required": ["TopicEndpoint", "EventType"],
+      "additionalProperties": false,
+      "properties": {
+        "TopicEndpoint": { "type": "string", "minLength": 1 },
+        "EventType": { "type": "string", "minLength": 1 },
+        "SubjectTemplate": { "type": "string", "default": "{fileName}" }
+      }
+    }
+  }
+}

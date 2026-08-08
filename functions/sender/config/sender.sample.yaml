@@ -1,0 +1,19 @@
+# App settings for a sender instance. Secrets are platform-resolved Key Vault references.
+INPUT_QUEUE: sender-in
+Sender:
+  RemoteDirectory: /inbound/invoices
+  FileNameTemplate: "{fileName}"
+  Sftp:
+    Host: sftp.erp.example.com
+    Username: integration-svc
+    # exactly one of Password / PrivateKey; the value is a resolved Key Vault reference
+    PrivateKey: "-----BEGIN OPENSSH PRIVATE KEY-----..."
+    # Passphrase: only alongside PrivateKey
+  FlagFile:
+    Enabled: true
+    Suffix: .flg
+  # Optional completion notification:
+  # EventGrid:
+  #   TopicEndpoint: https://eg-deliveries.westus-1.eventgrid.azure.net/api/events
+  #   EventType: Integration.Delivery.Completed
+  #   SubjectTemplate: "{publisher}/{interface}/{fileName}"

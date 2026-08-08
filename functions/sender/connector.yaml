@@ -1,0 +1,49 @@
+name: sender
+version: 1.0.0
+summary: >-
+  Unsequenced SFTP delivery. Streams the payload to the remote server with an atomic
+  temp-name rename, drops an optional flag file, optionally publishes a completion event to
+  Event Grid, and marks the pipeline ledger Delivered. A redelivery of already-Delivered
+  work is skipped, not re-uploaded.
+
+trigger:
+  type: servicebus-queue
+  settingName: INPUT_QUEUE
+  connection: SERVICE_BUS_NAMESPACE
+
+consumes:
+  contract: PipelineEnvelope
+  version: 1
+
+produces: # terminal connector — no output queue
+  contract: none
+  version: 1
+
+requires:
+  servicebus:
+    queues:
+      - { role: input, setting: INPUT_QUEUE, duplicateDetection: true, maxDeliveryCount: 5 }
+  sftp:
+    endpoint:
+      settings: [ Sender:Sftp:Host, Sender:Sftp:Username ]
+      credentialsFrom: [ Sender:Sftp:Password, Sender:Sftp:PrivateKey ] # Key Vault references
+  cosmos:
+    container: { setting: COSMOSDB_LEDGER_CONTAINER, partitionKey: /interface }
+  eventgrid:
+    topics:
+      - role: completion-notify
+        setting: Sender:EventGrid:TopicEndpoint
+        optional: true
+  storage:
+    containers:
+      - role: payload-source
+        configuredPerInstance: true # envelope Source/Output location
+  identity:
+    rbac:
+      - ServiceBusDataReceiver
+      - CosmosDataContributor
+      - StorageBlobDataReader
+      - EventGridDataSender # only when EventGrid is configured
+      - KeyVaultSecretsUser
+
+configSchema: config/sender.schema.json
