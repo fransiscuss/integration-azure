@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sequence connector configuration",
+  "type": "object",
+  "required": ["OutputQueue"],
+  "additionalProperties": false,
+  "properties": {
+    "OutputQueue": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Queue the envelope is released to once its turn comes."
+    },
+    "RetryDelay": {
+      "type": "string",
+      "format": "duration",
+      "default": "PT30S",
+      "description": "How long a held message waits before its scheduled copy is redelivered."
+    }
+  }
+}

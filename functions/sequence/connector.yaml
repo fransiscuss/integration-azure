@@ -1,0 +1,37 @@
+name: sequence
+version: 1.0.0
+summary: >-
+  Ordering gate between sequenced deliveries. An envelope may pass only when it is the
+  oldest non-terminal ledger record for its interface; held messages wait as broker-side
+  scheduled copies, never as an in-process sleep holding the Service Bus lock.
+
+trigger:
+  type: servicebus-queue
+  settingName: INPUT_QUEUE
+  connection: SERVICE_BUS_NAMESPACE
+
+consumes:
+  contract: PipelineEnvelope
+  version: 1
+
+produces:
+  contract: PipelineEnvelope
+  version: 1
+
+requires:
+  servicebus:
+    queues:
+      - { role: input, setting: INPUT_QUEUE, duplicateDetection: true, maxDeliveryCount: 5 }
+      - { role: output, setting: Sequence:OutputQueue, duplicateDetection: true }
+  cosmos:
+    container:
+      setting: COSMOSDB_LEDGER_CONTAINER
+      partitionKey: /interface
+      compositeIndex: [ interface, fileTimestamp ] # backs FindOldestPendingAsync
+  identity:
+    rbac:
+      - ServiceBusDataReceiver
+      - ServiceBusDataSender
+      - CosmosDataContributor
+
+configSchema: config/sequence.schema.json
