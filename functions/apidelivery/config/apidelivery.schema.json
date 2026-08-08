@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "apidelivery connector configuration",
+  "type": "object",
+  "required": ["Endpoint"],
+  "additionalProperties": false,
+  "properties": {
+    "Endpoint": { "type": "string", "minLength": 1, "description": "Target API base URL." },
+    "PagePath": { "type": "string", "minLength": 1, "default": "/records" },
+    "Auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Mode": { "type": "string", "enum": ["None", "ApiKey", "Hmac", "AadClientCredentials"], "default": "None" },
+        "ApiKeyHeaderName": { "type": "string", "default": "x-api-key" },
+        "ApiKeyValue": { "type": "string" },
+        "HmacHeaderName": { "type": "string", "default": "x-signature" },
+        "HmacSecret": { "type": "string" },
+        "TokenScope": { "type": "string", "description": "Required for AadClientCredentials." }
+      }
+    },
+    "Headers": { "type": "object", "additionalProperties": { "type": "string" } },
+    "PageSize": { "type": "integer", "minimum": 1, "default": 500 },
+    "SuccessStatusCodes": { "type": "array", "items": { "type": "integer" }, "default": [200, 201, 202, 204] },
+    "TerminalStatusCodes": { "type": "array", "items": { "type": "integer" }, "default": [400, 401, 403, 404, 409, 422] },
+    "Retry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "MaxAttempts": { "type": "integer", "minimum": 1, "default": 3 },
+        "InitialInterval": { "type": "string", "format": "duration", "default": "PT5S" },
+        "BackoffCoefficient": { "type": "number", "minimum": 1, "default": 2 }
+      }
+    }
+  }
+}

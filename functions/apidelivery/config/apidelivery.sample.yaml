@@ -1,0 +1,14 @@
+# App settings for an apidelivery instance. Auth secrets are resolved Key Vault references.
+ApiDelivery:
+  Endpoint: "https://erp.example.com/api/v2"
+  PagePath: /records
+  PageSize: 500
+  SuccessStatusCodes: [200, 201]
+  TerminalStatusCodes: [400, 401, 403, 404, 409, 422]
+  Retry:
+    MaxAttempts: 3
+    InitialInterval: "00:00:05"
+    BackoffCoefficient: 2
+  Auth:
+    Mode: AadClientCredentials
+    TokenScope: "api://erp-integration/.default"

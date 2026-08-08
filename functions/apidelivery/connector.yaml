@@ -1,0 +1,47 @@
+name: apidelivery
+version: 1.0.0
+summary: >-
+  Paged delivery of records to a downstream REST API as a Durable Functions orchestration.
+  HTTP-start with a deterministic singleton instance id (repeat requests attach instead of
+  duplicating), activities for record count, page POST and ledger status. Endpoint, auth
+  mode, page size, success/terminal status codes and the retry policy all come from config.
+
+trigger:
+  type: http
+  route: deliveries
+  methods: [POST]
+  authLevel: function
+
+consumes:
+  contract: PipelineEnvelope
+  version: 1
+
+produces: # terminal connector — status flows through the ledger and orchestration status
+  contract: none
+  version: 1
+
+requires:
+  http:
+    outbound:
+      - setting: ApiDelivery:Endpoint
+        authModes: [ none, apiKey, hmac, aadClientCredentials ]
+  cosmos:
+    container: { setting: COSMOSDB_LEDGER_CONTAINER, partitionKey: /interface }
+  storage:
+    account:
+      purpose: payload reads AND the Durable Task hub state (AzureWebJobsStorage)
+  keyvault:
+    secrets:
+      - settingNameFrom: ApiDelivery:Auth
+        purpose: API key / HMAC secret / token scope
+        optional: true
+  identity:
+    rbac:
+      - CosmosDataContributor
+      - StorageBlobDataReader
+      - StorageBlobDataContributor # task hub queues/blobs
+      - StorageQueueDataContributor
+      - StorageTableDataContributor
+      - KeyVaultSecretsUser
+
+configSchema: config/apidelivery.schema.json
