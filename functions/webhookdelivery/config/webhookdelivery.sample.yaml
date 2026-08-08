@@ -1,0 +1,15 @@
+# App settings for a webhookdelivery instance — this one reproduces the source repo's
+# Teams-channel delivery: parts posted in order, wrapped in a text property.
+INPUT_QUEUE: webhookdelivery-in
+WebhookDelivery:
+  Endpoint: "https://contoso.webhook.office.com/webhookb2/..." # Key Vault reference in deployed envs
+  WrapProperty: text
+  BatchSize: 1
+  SuccessStatusCodes: [200, 202]
+  Auth:
+    Mode: None
+  # HMAC-signed variant:
+  # Auth:
+  #   Mode: Hmac
+  #   HmacHeaderName: x-signature
+  #   HmacSecretSetting: resolved Key Vault reference value goes here

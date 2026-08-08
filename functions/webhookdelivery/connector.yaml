@@ -1,0 +1,48 @@
+name: webhookdelivery
+version: 1.0.0
+summary: >-
+  Delivers JSON payloads to a configured webhook, in order. A JSON array payload is split
+  into parts posted one batch at a time (batch size from config); posting stops at the first
+  failure so a later part never overtakes an earlier one. URL, headers, auth mode and
+  success codes all come from config — the original Teams use case is one sample config.
+
+trigger:
+  type: servicebus-queue
+  settingName: INPUT_QUEUE
+  connection: SERVICE_BUS_NAMESPACE
+
+consumes:
+  contract: PipelineEnvelope
+  version: 1
+
+produces: # terminal connector
+  contract: none
+  version: 1
+
+requires:
+  servicebus:
+    queues:
+      - { role: input, setting: INPUT_QUEUE, duplicateDetection: true, maxDeliveryCount: 5 }
+  http:
+    outbound:
+      - setting: WebhookDelivery:Endpoint
+        authModes: [ none, apiKey, hmac, aadClientCredentials ]
+  cosmos:
+    container: { setting: COSMOSDB_LEDGER_CONTAINER, partitionKey: /interface }
+  storage:
+    containers:
+      - role: payload-source
+        configuredPerInstance: true
+  keyvault:
+    secrets:
+      - settingNameFrom: WebhookDelivery:Auth
+        purpose: webhook secret / API key / HMAC secret
+        optional: true
+  identity:
+    rbac:
+      - ServiceBusDataReceiver
+      - CosmosDataContributor
+      - StorageBlobDataReader
+      - KeyVaultSecretsUser
+
+configSchema: config/webhookdelivery.schema.json

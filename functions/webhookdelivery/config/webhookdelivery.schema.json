@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "webhookdelivery connector configuration",
+  "type": "object",
+  "required": ["Endpoint"],
+  "additionalProperties": false,
+  "properties": {
+    "Endpoint": { "type": "string", "minLength": 1 },
+    "Auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Mode": { "type": "string", "enum": ["None", "ApiKey", "Hmac", "AadClientCredentials"], "default": "None" },
+        "ApiKeyHeaderName": { "type": "string", "default": "x-api-key" },
+        "ApiKeyValue": { "type": "string" },
+        "HmacHeaderName": { "type": "string", "default": "x-signature" },
+        "HmacSecret": { "type": "string" },
+        "TokenScope": { "type": "string", "description": "Required for AadClientCredentials." }
+      }
+    },
+    "Headers": { "type": "object", "additionalProperties": { "type": "string" } },
+    "SuccessStatusCodes": {
+      "type": "array",
+      "items": { "type": "integer" },
+      "default": [200, 201, 202, 204]
+    },
+    "BatchSize": { "type": "integer", "minimum": 1, "default": 1 },
+    "WrapProperty": {
+      "type": "string",
+      "description": "When set, each part is posted as { \"<name>\": \"<part as text>\" }."
+    }
+  }
+}
