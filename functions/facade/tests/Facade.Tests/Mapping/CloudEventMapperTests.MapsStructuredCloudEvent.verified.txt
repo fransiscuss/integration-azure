@@ -1,0 +1,21 @@
+﻿{
+  "specversion": "1.0",
+  "id": "ORD-1",
+  "type": "com.acme.order.created.v1",
+  "source": "/acme/orders/acme",
+  "datacontenttype": "application/json",
+  "subject": "orders/C-1",
+  "time": "2026-08-22T10:00:00Z",
+  "correlationid": "corr-789",
+  "tenantid": "T-1",
+  "partitionkey": "07e9a9696557f5c8",
+  "ingestedby": "facade",
+  "data": {
+    "orderId": "ORD-1",
+    "customer": {
+      "id": "C-1",
+      "tenantId": "T-1"
+    },
+    "occurredAt": "2026-08-22T10:00:00Z"
+  }
+}

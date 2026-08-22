@@ -1,0 +1,11 @@
+﻿{
+  Attributes: {
+    datacontenttype: application/json,
+    id: ORD-2,
+    source: /acme/orders,
+    specversion: 1.0,
+    time: DateTimeOffset_1,
+    type: com.acme.order.created.v1
+  },
+  Data: {"orderId":"ORD-2"}
+}

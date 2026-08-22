@@ -32,6 +32,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="tests\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="host.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="config\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

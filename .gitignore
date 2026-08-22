@@ -5,6 +5,7 @@ obj/
 *.suo
 .vs/
 .vscode/*
+.dotnet/
 !.vscode/extensions.json
 
 # Azure Functions
