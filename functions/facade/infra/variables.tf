@@ -1,7 +1,11 @@
-# Standalone for now — once infra/terraform/modules/connector-app lands (phase 5 of the
-# delivery plan), this module's Function App resource should be replaced with a call to it,
-# keeping only the facade-specific resources below (RBAC scoped to sinks, idempotency
-# container). See docs/ARCHITECTURE.md.
+# This module now uses the generic connector-app module for the Function App and keeps
+# only facade-specific resources: the idempotency Cosmos container and config-container RBAC.
+
+variable "name" {
+  type        = string
+  description = "Globally unique Function App name"
+  default     = "func-facade"
+}
 
 variable "resource_group_name" {
   type = string
@@ -20,9 +24,14 @@ variable "storage_account_name" {
   type = string
 }
 
+variable "storage_account_id" {
+  type        = string
+  description = "Used as the scope for the Function App's storage RBAC assignments"
+}
+
 variable "config_container_name" {
   type    = string
-  default = "facade-config"
+  default = "config"
 }
 
 variable "artifact_url" {
@@ -47,4 +56,10 @@ variable "app_insights_connection_string" {
 variable "app_settings" {
   type    = map(string)
   default = {}
+}
+
+variable "tags" {
+  type        = map(string)
+  default     = {}
+  description = "Extra tags applied to the Function App"
 }

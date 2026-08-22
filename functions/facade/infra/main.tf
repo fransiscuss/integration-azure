@@ -8,33 +8,23 @@ resource "azurerm_cosmosdb_sql_container" "idempotency" {
   default_ttl = -1 # per-item ttl, set by IdempotencyStore at write time
 }
 
-resource "azurerm_linux_function_app" "facade" {
-  name                = "func-facade"
-  resource_group_name = var.resource_group_name
-  location            = var.location
-  service_plan_id     = var.function_app_plan_id
+module "connector_app" {
+  source = "../../../infra/terraform/modules/connector-app"
 
-  storage_account_name = var.storage_account_name
-
-  identity {
-    type = "SystemAssigned"
-  }
-
-  site_config {
-    application_stack {
-      dotnet_version              = "10.0"
-      use_dotnet_isolated_runtime = true
-    }
-    application_insights_connection_string = var.app_insights_connection_string
-  }
-
+  name                           = var.name
+  resource_group_name            = var.resource_group_name
+  location                       = var.location
+  service_plan_id                = var.function_app_plan_id
+  storage_account_name           = var.storage_account_name
+  storage_account_id             = var.storage_account_id
+  app_insights_connection_string = var.app_insights_connection_string
+  artifact_url                   = var.artifact_url
   app_settings = merge({
-    FUNCTIONS_WORKER_RUNTIME        = "dotnet-isolated"
-    WEBSITE_RUN_FROM_PACKAGE        = var.artifact_url
-    CONFIG_CONTAINER                = var.config_container_name
-    COSMOSDB_DATABASE               = var.cosmos_database_name
-    COSMOSDB_IDEMPOTENCY_CONTAINER  = azurerm_cosmosdb_sql_container.idempotency.name
+    CONFIG_CONTAINER               = var.config_container_name
+    COSMOSDB_DATABASE              = var.cosmos_database_name
+    COSMOSDB_IDEMPOTENCY_CONTAINER = azurerm_cosmosdb_sql_container.idempotency.name
   }, var.app_settings)
+  tags = var.tags
 }
 
 # Scoped RBAC — Storage Blob Data Reader on the config container, Cosmos data role on the
@@ -43,7 +33,13 @@ resource "azurerm_linux_function_app" "facade" {
 # per-route in routes.yaml, not known to this module.
 
 resource "azurerm_role_assignment" "config_reader" {
-  scope                = "${azurerm_linux_function_app.facade.id}/../../providers/Microsoft.Storage/storageAccounts/${var.storage_account_name}/blobServices/default/containers/${var.config_container_name}"
+  scope                = var.storage_account_id
   role_definition_name = "Storage Blob Data Reader"
-  principal_id         = azurerm_linux_function_app.facade.identity[0].principal_id
+  principal_id         = module.connector_app.principal_id
+}
+
+resource "azurerm_role_assignment" "idempotency_contributor" {
+  scope                = azurerm_cosmosdb_sql_container.idempotency.id
+  role_definition_name = "Cosmos DB Built-in Data Contributor"
+  principal_id         = module.connector_app.principal_id
 }

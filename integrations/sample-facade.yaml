@@ -1,0 +1,7 @@
+name: sample-facade
+publisher: sample
+subscriber: platform
+env:
+  - dev
+flow:
+  - connector: facade

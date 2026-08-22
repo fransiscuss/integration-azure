@@ -1,7 +1,11 @@
 output "function_app_id" {
-  value = azurerm_linux_function_app.postprocessing.id
+  value = module.connector_app.function_app_id
 }
 
 output "principal_id" {
-  value = azurerm_linux_function_app.postprocessing.identity[0].principal_id
+  value = module.connector_app.principal_id
+}
+
+output "default_hostname" {
+  value = module.connector_app.default_hostname
 }

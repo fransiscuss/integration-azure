@@ -21,26 +21,17 @@ resource "azurerm_servicebus_queue" "output" {
   dead_lettering_on_message_expiration    = true
 }
 
-resource "azurerm_linux_function_app" "sequence" {
-  name                = "func-sequence"
-  resource_group_name = var.resource_group_name
-  location            = var.location
-  service_plan_id     = var.function_app_plan_id
+module "connector_app" {
+  source = "../../../infra/terraform/modules/connector-app"
 
-  storage_account_name = var.storage_account_name
-
-  identity {
-    type = "SystemAssigned"
-  }
-
-  site_config {
-    application_stack {
-      dotnet_version              = "10.0"
-      use_dotnet_isolated_runtime = true
-    }
-    application_insights_connection_string = var.app_insights_connection_string
-  }
-
+  name                           = var.name
+  resource_group_name            = var.resource_group_name
+  location                       = var.location
+  service_plan_id                = var.function_app_plan_id
+  storage_account_name           = var.storage_account_name
+  storage_account_id             = var.storage_account_id
+  app_insights_connection_string = var.app_insights_connection_string
+  artifact_url                   = var.artifact_url
   app_settings = merge({
     FUNCTIONS_WORKER_RUNTIME                       = "dotnet-isolated"
     WEBSITE_RUN_FROM_PACKAGE                       = var.artifact_url
@@ -51,6 +42,7 @@ resource "azurerm_linux_function_app" "sequence" {
     COSMOSDB_DATABASE                              = var.cosmos_database_name
     COSMOSDB_LEDGER_CONTAINER                      = var.ledger_container_name
   }, var.app_settings)
+  tags = var.tags
 }
 
 # The input queue doubles as the scheduled-requeue target, so the app needs both receiver
@@ -58,17 +50,17 @@ resource "azurerm_linux_function_app" "sequence" {
 resource "azurerm_role_assignment" "queue_receiver" {
   scope                = azurerm_servicebus_queue.input.id
   role_definition_name = "Azure Service Bus Data Receiver"
-  principal_id         = azurerm_linux_function_app.sequence.identity[0].principal_id
+  principal_id         = module.connector_app.principal_id
 }
 
 resource "azurerm_role_assignment" "queue_sender_input" {
   scope                = azurerm_servicebus_queue.input.id
   role_definition_name = "Azure Service Bus Data Sender"
-  principal_id         = azurerm_linux_function_app.sequence.identity[0].principal_id
+  principal_id         = module.connector_app.principal_id
 }
 
 resource "azurerm_role_assignment" "queue_sender_output" {
   scope                = azurerm_servicebus_queue.output.id
   role_definition_name = "Azure Service Bus Data Sender"
-  principal_id         = azurerm_linux_function_app.sequence.identity[0].principal_id
+  principal_id         = module.connector_app.principal_id
 }

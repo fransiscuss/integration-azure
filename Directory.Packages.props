@@ -50,7 +50,7 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.15.3" />
 
     <!-- Connector-specific -->
-    <PackageVersion Include="SSH.NET" Version="2024.2.0" />
+    <PackageVersion Include="SSH.NET" Version="2026.0.0" />
     <PackageVersion Include="PgpCore" Version="6.5.1" />
     <PackageVersion Include="System.IO.Hashing" Version="9.0.1" />
 

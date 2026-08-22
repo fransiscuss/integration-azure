@@ -1,7 +1,11 @@
-# Standalone for now — once infra/terraform/modules/connector-app lands (phase 5 of the
-# delivery plan), this module's Function App resource should be replaced with a call to it,
-# keeping only the decompress-specific resources (queues, temp container, scoped RBAC). See
-# docs/ARCHITECTURE.md.
+# This module now uses the generic connector-app module for the Function App and keeps
+# only decompress-specific resources: queues, temp container, and scoped RBAC.
+
+variable "name" {
+  type        = string
+  description = "Globally unique Function App name"
+  default     = "func-decompress"
+}
 
 variable "resource_group_name" {
   type = string
@@ -22,6 +26,12 @@ variable "storage_account_name" {
 
 variable "storage_account_id" {
   type = string
+}
+
+variable "tags" {
+  type        = map(string)
+  default     = {}
+  description = "Extra tags applied to the Function App"
 }
 
 variable "artifact_url" {

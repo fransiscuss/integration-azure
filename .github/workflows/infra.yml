@@ -1,0 +1,46 @@
+name: Infra
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'infra/**'
+      - '.github/workflows/infra.yml'
+  pull_request:
+    paths:
+      - 'infra/**'
+      - '.github/workflows/infra.yml'
+
+jobs:
+  lint-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
+
+      - name: Format check
+        run: terraform fmt -check -recursive
+
+      - name: Validate modules
+        run: |
+          set -e
+          for d in infra/terraform/modules/* infra/terraform/envs/*; do
+            echo "=== $d ==="
+            (cd "$d" && terraform init -backend=false && terraform validate)
+          done
+
+  # plan-and-apply requires Azure OIDC credentials and a remote backend.
+  # Uncomment and configure once the integration module and backend.tf are in place.
+  # plan:
+  #   needs: lint-and-validate
+  #   runs-on: ubuntu-latest
+  #   environment: dev
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: hashicorp/setup-terraform@v3
+  #     - run: terraform plan
+  #       working-directory: infra/terraform/envs/dev

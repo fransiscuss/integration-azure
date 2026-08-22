@@ -1,0 +1,25 @@
+name: Connector contract
+
+on:
+  pull_request:
+    paths:
+      - 'functions/**'
+      - '.github/workflows/connector-contract.yml'
+      - '.github/scripts/validate-connectors.py'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install dependencies
+        run: pip install pyyaml
+
+      - name: Validate connectors
+        run: python3 .github/scripts/validate-connectors.py
