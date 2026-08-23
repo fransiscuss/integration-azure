@@ -61,3 +61,9 @@ func start
 
 See `docs/AUTHORING-A-CONNECTOR.md` before adding a new connector, and
 `docs/CONFIGURATION.md` for how the config layers and the integration YAML fit together.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+Discussions: [GitHub Discussions](https://github.com/fransiscuss/integration-azure/discussions) · Writing: [fransiscuss.com](https://fransiscuss.com)
