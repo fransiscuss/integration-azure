@@ -1,9 +1,9 @@
 using Azure.Storage.Blobs;
+using Delivery.Options;
 using Integration.Abstractions;
 using Integration.Connectors.Sftp;
 using Integration.Core.Ledger;
 using Microsoft.Extensions.Options;
-using Delivery.Options;
 
 namespace Delivery.Sequenced;
 

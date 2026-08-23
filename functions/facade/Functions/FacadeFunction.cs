@@ -151,16 +151,16 @@ public sealed class FacadeFunction(
         IReadOnlyDictionary<string, string> headers,
         IReadOnlyDictionary<string, string> query,
         IReadOnlyDictionary<string, string> routeValues) => new()
-    {
-        Body = body,
-        Headers = headers,
-        Query = query,
-        Route = routeValues,
-        Config = new Dictionary<string, string>(),
-        TraceId = Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString(),
-        RequestId = Guid.NewGuid().ToString(),
-        Now = DateTimeOffset.UtcNow,
-    };
+        {
+            Body = body,
+            Headers = headers,
+            Query = query,
+            Route = routeValues,
+            Config = new Dictionary<string, string>(),
+            TraceId = Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString(),
+            RequestId = Guid.NewGuid().ToString(),
+            Now = DateTimeOffset.UtcNow,
+        };
 
     private static ExpressionContext WithMappedEvent(ExpressionContext context, MappedCloudEvent mapped) =>
         context with { MappedCloudEvent = mapped.Envelope };

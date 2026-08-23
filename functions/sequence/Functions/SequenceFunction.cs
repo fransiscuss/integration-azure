@@ -54,28 +54,28 @@ public sealed class SequenceFunction(
         switch (result.Decision)
         {
             case GateDecision.Release:
-            {
-                var sender = serviceBus.CreateSender(options.Value.OutputQueue);
-                await sender.SendMessageAsync(new ServiceBusMessage(BinaryData.FromObjectAsJson(envelope))
                 {
-                    MessageId = envelope.EventId,
-                    CorrelationId = envelope.CorrelationId,
-                    ContentType = "application/json",
-                }, ct);
-                await actions.CompleteMessageAsync(message, ct);
-                telemetry.MessagesProcessed.Add(1);
-                break;
-            }
+                    var sender = serviceBus.CreateSender(options.Value.OutputQueue);
+                    await sender.SendMessageAsync(new ServiceBusMessage(BinaryData.FromObjectAsJson(envelope))
+                    {
+                        MessageId = envelope.EventId,
+                        CorrelationId = envelope.CorrelationId,
+                        ContentType = "application/json",
+                    }, ct);
+                    await actions.CompleteMessageAsync(message, ct);
+                    telemetry.MessagesProcessed.Add(1);
+                    break;
+                }
             case GateDecision.Hold:
-            {
-                var inputQueue = configuration["INPUT_QUEUE"]
-                    ?? throw new InvalidOperationException("INPUT_QUEUE is required");
-                await ScheduledRequeue.ScheduleAsync(
-                    serviceBus, inputQueue, envelope, message.DeliveryCount, options.Value.RetryDelay, ct);
-                await actions.CompleteMessageAsync(message, ct);
-                telemetry.MessagesRequeued.Add(1);
-                break;
-            }
+                {
+                    var inputQueue = configuration["INPUT_QUEUE"]
+                        ?? throw new InvalidOperationException("INPUT_QUEUE is required");
+                    await ScheduledRequeue.ScheduleAsync(
+                        serviceBus, inputQueue, envelope, message.DeliveryCount, options.Value.RetryDelay, ct);
+                    await actions.CompleteMessageAsync(message, ct);
+                    telemetry.MessagesRequeued.Add(1);
+                    break;
+                }
             case GateDecision.Abandon:
                 await actions.AbandonMessageAsync(message, cancellationToken: ct);
                 telemetry.MessagesRequeued.Add(1);

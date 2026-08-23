@@ -4,8 +4,8 @@ using Facade.Mapping;
 using Facade.Options;
 using Integration.Core.Expressions;
 using Shouldly;
-using static VerifyXunit.Verifier;
 using Xunit;
+using static VerifyXunit.Verifier;
 
 namespace Facade.Tests.Mapping;
 
